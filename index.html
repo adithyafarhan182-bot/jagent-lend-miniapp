@@ -3,95 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mint Jagent Lend</title>
+<title>JAGENT Lend</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root {
-    --bg: var(--tg-theme-bg-color, #ffffff);
-    --text: var(--tg-theme-text-color, #111111);
-    --hint: var(--tg-theme-hint-color, #777777);
-    --link: var(--tg-theme-link-color, #2481cc);
-    --btn: var(--tg-theme-button-color, #2481cc);
-    --btn-text: var(--tg-theme-button-text-color, #ffffff);
-    --secondary: var(--tg-theme-secondary-bg-color, #f0f0f0);
-  }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px;
+    background: #121212; color: #ffffff;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; padding: 14px 14px 28px;
   }
-  h1 { font-size: 20px; margin: 4px 0 2px; }
-  .sub { color: var(--hint); font-size: 13px; margin-bottom: 16px; }
   .card {
-    background: var(--secondary); border-radius: 12px; padding: 14px;
-    margin-bottom: 14px;
+    background: #232323; border-radius: 20px; padding: 18px; margin-bottom: 12px;
   }
-  .card h2 { font-size: 15px; margin: 0 0 8px; }
-  .card p { margin: 6px 0; font-size: 13px; color: var(--hint); line-height: 1.5; }
-  label { display: block; font-size: 13px; margin: 10px 0 4px; color: var(--hint); }
-  input {
-    width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 15px;
-    border: 1px solid #ccc; background: var(--bg); color: var(--text);
+  .top-row { display: flex; justify-content: space-between; align-items: center; }
+  .label { color: #9a9a9a; font-size: 15px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid #555; border-radius: 999px; padding: 6px 12px;
+    font-size: 13px; color: #ddd; background: transparent; cursor: pointer;
   }
-  button {
-    width: 100%; padding: 12px; margin-top: 12px; border: none; border-radius: 10px;
-    background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 600;
+  .help-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #555;
+    background: transparent; color: #ddd; font-size: 16px; cursor: pointer;
   }
-  button.ghost { background: transparent; color: var(--link); border: 1px solid var(--link); }
-  button:disabled { opacity: 0.5; }
-  .row { display: flex; gap: 8px; }
-  .row button { flex: 1; }
-  .note { font-size: 12px; color: var(--hint); text-align: center; margin-top: 10px; }
-  #sent { display: none; text-align: center; padding: 20px 0; font-weight: 600; }
+  .balance { font-size: 44px; font-weight: 700; margin: 10px 0 2px; letter-spacing: -1px; }
+  .balance small { font-size: 18px; font-weight: 500; color: #bbb; margin-left: 4px; }
+  .earned { color: #9a9a9a; font-size: 14px; margin-bottom: 18px; }
+  .actions { display: flex; justify-content: space-around; }
+  .act { display: flex; flex-direction: column; align-items: center; gap: 8px;
+         background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; }
+  .act .circle {
+    width: 68px; height: 68px; border-radius: 50%; background: #f7b500;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .act .circle svg { width: 30px; height: 30px; stroke: #111; }
+  .lend-card { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .lend-icon {
+    width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+    background: #3a2f00; display: flex; align-items: center; justify-content: center;
+  }
+  .lend-icon svg { width: 28px; height: 28px; stroke: #f7b500; }
+  .lend-text { flex: 1; }
+  .lend-text .t { font-size: 16px; font-weight: 600; }
+  .lend-text .s { color: #9a9a9a; font-size: 13px; margin-top: 3px; }
+  .badge {
+    background: #3a3a3a; color: #ddd; border-radius: 8px; padding: 6px 10px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge.open { background: #0c3d1e; color: #4ade80; }
+  .guide {
+    background: #6b5312; color: #ffd60a; border-radius: 999px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px; font-weight: 600;
+    margin-bottom: 12px; cursor: pointer; border: none; width: 100%; font-size: 15px;
+  }
+  .guide .dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffd60a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline;
+              padding: 6px 4px 10px; }
+  .sec-head .t { font-size: 16px; font-weight: 600; }
+  .sec-head .s { color: #9a9a9a; font-size: 13px; }
+  .acct-row {
+    display: flex; align-items: center; gap: 14px; padding: 14px 4px;
+    border-bottom: 1px solid #333;
+  }
+  .acct-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background: #0c3d1e; color: #4ade80; font-size: 22px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar.wait { background: #3a2f00; color: #f7b500; }
+  .acct-info { flex: 1; min-width: 0; }
+  .acct-info .name { font-size: 16px; font-weight: 600;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct-info .st { color: #9a9a9a; font-size: 13px; margin-top: 3px; }
+  .acct-amt { color: #4ade80; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .acct-amt.wait { color: #9a9a9a; }
+  .empty { color: #9a9a9a; text-align: center; padding: 18px 0; font-size: 14px; }
+  /* Form daftar */
+  .form label { display: block; font-size: 13px; color: #9a9a9a; margin: 12px 0 5px; }
+  .form input {
+    width: 100%; padding: 12px; border-radius: 10px; font-size: 15px;
+    border: 1px solid #444; background: #161616; color: #fff;
+  }
+  .form .consent { color: #9a9a9a; font-size: 13px; line-height: 1.55; margin-top: 12px; }
+  .btn-yellow {
+    width: 100%; padding: 13px; margin-top: 14px; border: none; border-radius: 12px;
+    background: #f7b500; color: #111; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-ghost {
+    width: 100%; padding: 12px; margin-top: 10px; border-radius: 12px;
+    background: transparent; color: #f7b500; border: 1px solid #f7b500;
+    font-size: 15px; cursor: pointer;
+  }
   .hidden { display: none; }
+  #sent { display: none; text-align: center; padding: 30px 0; font-weight: 600; }
+  .note { font-size: 12px; color: #777; text-align: center; margin-top: 12px; }
 </style>
 </head>
 <body>
-<h1>Mint Jagent Lend</h1>
-<div class="sub">Pinjam akun Agentic &middot; jalankan mint &middot; bagi hasil</div>
-
 <div id="sent">Terkirim. Cek balasan bot di chat.</div>
 
 <div id="app">
+  <!-- Balance -->
   <div class="card">
-    <h2>Daftar Akun Pinjaman</h2>
-    <p>Bot memakai wallet kamu untuk mint max 10 share JAGENT baru
+    <div class="top-row">
+      <span class="label">Balance</span>
+      <span style="display:flex;gap:10px;align-items:center;">
+        <button class="pill" id="btn-lang">&#127760; English</button>
+        <button class="help-btn" id="btn-help">?</button>
+      </span>
+    </div>
+    <div class="balance"><span id="balance">0.00</span><small>USDT</small></div>
+    <div class="earned">Earned in total <span id="earned">0.00</span> USDT</div>
+    <div class="actions">
+      <button class="act" id="btn-lend">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21v.01"/></svg></span>
+        Lend
+      </button>
+      <button class="act" id="btn-withdraw">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+        Withdraw
+      </button>
+      <button class="act" id="btn-history">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        History
+      </button>
+    </div>
+  </div>
+
+  <!-- Lend an Agent ID -->
+  <div class="card lend-card" id="card-lend">
+    <span class="lend-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21v.01"/></svg></span>
+    <span class="lend-text">
+      <span class="t">Lend an Agent ID</span><br>
+      <span class="s" id="lend-sub">Pinjamkan akun Agentic kamu untuk mint.</span>
+    </span>
+    <span class="badge open" id="lend-badge">OPEN</span>
+  </div>
+
+  <!-- Developer Mode guide -->
+  <button class="guide" id="btn-guide"><span class="dot">!</span> Developer Mode guide</button>
+
+  <!-- Guide detail -->
+  <div class="card hidden" id="guide-detail">
+    <div style="font-weight:600;margin-bottom:8px;">Cara menyalakan Developer Mode</div>
+    <div style="color:#9a9a9a;font-size:13px;line-height:1.6;">
+      1. Buka aplikasi Binance &rarr; Agentic Wallet.<br>
+      2. Nyalakan <b style="color:#fff;">Developer Mode</b> di pengaturan wallet.<br>
+      3. Saat operator meminta, scan kode QR yang muncul dan setujui login.<br>
+      4. Biarkan Developer Mode TETAP NYALA selama akunmu dipinjam &mdash;
+         kalau dimatikan, sesi putus dan dana bisa tertahan.
+    </div>
+  </div>
+
+  <!-- Form daftar -->
+  <div class="card form hidden" id="form-card">
+    <div style="font-weight:600;">Lend an Agent ID</div>
+    <div class="consent">
+      Bot memakai wallet kamu untuk mint max 10 share JAGENT baru
       (~56 USDT dari USDT kamu + gas BNB). Referrer mint adalah
-      <b>hanszy.ai</b> (5% tiap mint ke wallet referrer). Kamu dibayar
-      flat <b>1,50 USDT</b> per akun selesai.</p>
-    <p>Risiko: bila sesi wallet mati di tengah jalan, dana bisa tertahan.
-      Bot tidak memegang seed/private key kamu.</p>
+      <b style="color:#fff;">hanszy.ai</b> (5% tiap mint ke wallet referrer).
+      Kamu dibayar flat <b style="color:#fff;">1,50 USDT</b> per akun selesai.
+      Bot tidak memegang seed/private key kamu.
+    </div>
     <label>Agent ID (.ai)</label>
     <input id="agent_id" type="text" placeholder="namakamu.ai" autocomplete="off">
     <label>Alamat Wallet (BSC)</label>
     <input id="wallet" type="text" placeholder="0x..." autocomplete="off">
-    <button id="btn-daftar">Daftar</button>
+    <button class="btn-yellow" id="btn-daftar">Daftar</button>
+    <button class="btn-ghost" id="btn-cancel-form">Batal</button>
   </div>
 
-  <div class="card">
-    <h2>Status Saya</h2>
-    <p>Lihat status akun pinjamanmu dan payout yang terutang.</p>
-    <button id="btn-status" class="ghost">Cek Status</button>
+  <!-- Your accounts -->
+  <div class="sec-head">
+    <span class="t">Your accounts</span>
+    <span class="s" id="acct-count"></span>
+  </div>
+  <div class="card" id="acct-list" style="padding-top:6px;padding-bottom:6px;">
+    <div class="empty">Belum ada akun.</div>
   </div>
 
-  <div class="card hidden" id="admin">
-    <h2>Panel Admin</h2>
-    <p>Eksekusi hanya atas perintah admin. Yang terhubung didahulukan.</p>
-    <div class="row">
-      <button id="btn-jalan">Jalankan Berikutnya</button>
-      <button id="btn-pasang" class="ghost">Pasang (Terhubung)</button>
-    </div>
-    <div class="row">
-      <button id="btn-antrean" class="ghost">Antrean</button>
-      <button id="btn-ringkas" class="ghost">Ringkasan</button>
-    </div>
-    <label>Jadwalkan jalan antrean (WIB)</label>
-    <input id="jadwal" type="time">
-    <button id="btn-jadwal" class="ghost">Pasang Jadwal</button>
-    <button id="btn-jadwal-off" class="ghost">Batalkan Jadwal</button>
-  </div>
-
-  <div class="note">Data dikirim ke bot lewat Telegram &mdash; tidak ada server lain.</div>
+  <div class="note">Data dikirim ke bot lewat Telegram &mdash; tidak ada server lain.<br>
+  Angka di halaman ini diperbarui saat bot di-deploy ulang.</div>
 </div>
 
 <script>
@@ -99,12 +196,43 @@
   tg.ready();
   tg.expand();
 
-  // ID admin (untuk menampilkan panel admin saja; penegakan tetap di bot).
   const ADMIN_ID = 6054198043;
   const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (user && user.id === ADMIN_ID) {
-    document.getElementById('admin').classList.remove('hidden');
-  }
+
+  // Muat ringkasan dari data.json (dibuat dari ledger saat deploy).
+  fetch('data.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      document.getElementById('balance').textContent = Number(d.balance_usdt || 0).toFixed(2);
+      document.getElementById('earned').textContent = Number(d.earned_total_usdt || 0).toFixed(2);
+      var total = d.accounts ? d.accounts.length : 0;
+      var waiting = d.accounts ? d.accounts.filter(function (a) { return a.status !== 'selesai'; }).length : 0;
+      document.getElementById('acct-count').textContent = total + ' \u00b7 ' + waiting + ' not accepted';
+      var badge = document.getElementById('lend-badge');
+      var sub = document.getElementById('lend-sub');
+      if (waiting > 0) {
+        badge.textContent = waiting + ' menunggu';
+        badge.classList.remove('open');
+        sub.textContent = waiting + ' akun menunggu dijalankan.';
+      }
+      var list = document.getElementById('acct-list');
+      if (!total) return;
+      list.innerHTML = '';
+      d.accounts.forEach(function (a) {
+        var done = a.status === 'selesai';
+        var row = document.createElement('div');
+        row.className = 'acct-row';
+        row.innerHTML =
+          '<span class="avatar' + (done ? '' : ' wait') + '">' + (a.agent_id.charAt(0).toUpperCase()) + '</span>' +
+          '<span class="acct-info"><span class="name">' + a.agent_id + '</span><br>' +
+          '<span class="st">' + (done ? 'Done \u00b7 credited' : 'Menunggu') + '</span></span>' +
+          '<span class="acct-amt' + (done ? '' : ' wait') + '">' +
+          (done ? '+' + Number(a.payout_usdt || 0).toFixed(2) : '\u2014') + '</span>';
+        list.appendChild(row);
+      });
+    })
+    .catch(function () { /* data.json belum ada: tampilkan 0 */ });
 
   function send(data) {
     tg.sendData(JSON.stringify(data));
@@ -113,52 +241,43 @@
     setTimeout(function () { tg.close(); }, 1200);
   }
 
-  function err(msg) {
-    tg.showAlert(msg);
+  function showForm() {
+    document.getElementById('form-card').classList.remove('hidden');
+    document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  document.getElementById('btn-lend').addEventListener('click', showForm);
+  document.getElementById('card-lend').addEventListener('click', showForm);
+  document.getElementById('btn-cancel-form').addEventListener('click', function () {
+    document.getElementById('form-card').classList.add('hidden');
+  });
+  document.getElementById('btn-withdraw').addEventListener('click', function () {
+    send({ action: 'withdraw' });
+  });
+  document.getElementById('btn-history').addEventListener('click', function () {
+    send({ action: 'history' });
+  });
+  document.getElementById('btn-guide').addEventListener('click', function () {
+    document.getElementById('guide-detail').classList.toggle('hidden');
+  });
+  document.getElementById('btn-help').addEventListener('click', function () {
+    tg.showAlert('Mint Jagent Lend: pinjam akun Agentic, jalankan mint JAGENT, bagi hasil. Referrer hanszy.ai (5%). Pemilik akun dibayar 1,50 USDT per akun selesai.');
+  });
+  document.getElementById('btn-lang').addEventListener('click', function () {
+    tg.showAlert('Mini App ini memakai Bahasa Indonesia.');
+  });
   document.getElementById('btn-daftar').addEventListener('click', function () {
-    const agentId = document.getElementById('agent_id').value.trim().toLowerCase();
-    const wallet = document.getElementById('wallet').value.trim();
+    var agentId = document.getElementById('agent_id').value.trim().toLowerCase();
+    var wallet = document.getElementById('wallet').value.trim();
     if (!agentId.endsWith('.ai') || agentId.length < 4) {
-      err('Agent ID harus berakhiran .ai, contoh: namakamu.ai');
+      tg.showAlert('Agent ID harus berakhiran .ai, contoh: namakamu.ai');
       return;
     }
     if (!/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
-      err('Alamat wallet tidak valid (0x + 40 karakter hex).');
+      tg.showAlert('Alamat wallet tidak valid (0x + 40 karakter hex).');
       return;
     }
     send({ action: 'daftar', agent_id: agentId, wallet: wallet });
-  });
-
-  document.getElementById('btn-status').addEventListener('click', function () {
-    send({ action: 'status' });
-  });
-
-  document.getElementById('btn-jalan').addEventListener('click', function () {
-    send({ action: 'jalan' });
-  });
-
-  document.getElementById('btn-pasang').addEventListener('click', function () {
-    send({ action: 'pasang' });
-  });
-
-  document.getElementById('btn-antrean').addEventListener('click', function () {
-    send({ action: 'antrean' });
-  });
-
-  document.getElementById('btn-ringkas').addEventListener('click', function () {
-    send({ action: 'ringkas' });
-  });
-
-  document.getElementById('btn-jadwal').addEventListener('click', function () {
-    const t = document.getElementById('jadwal').value;
-    if (!/^\d{2}:\d{2}$/.test(t)) { err('Pilih jam dulu (HH:MM).'); return; }
-    send({ action: 'jadwal', time: t });
-  });
-
-  document.getElementById('btn-jadwal-off').addEventListener('click', function () {
-    send({ action: 'jadwal_off' });
   });
 </script>
 </body>
